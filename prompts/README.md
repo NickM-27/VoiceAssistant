@@ -50,7 +50,11 @@ The per-turn state block. [LLM Conversation](https://github.com/skye-harris/hass
 
 It renders the area of the satellite that heard the request, or `unknown` when there isn't one (for example, a typed chat). The primary prompt refers to this block as "the current state". Generic commands with no named device or area, such as "turn on the light", target the current area, and video playback checks that area for a TV.
 
-The area lives here rather than in the system prompt because it changes with every satellite. Putting it in the system prompt would change the prompt prefix on every room switch and invalidate the prompt cache. A message placed before the user's turn keeps the system prompt identical across satellites.
+### Why it's separate from the system prompt
+
+By default, Home Assistant bakes the speaker's area into the system prompt. Because the area changes depending on which satellite you talk to, switching rooms changes the prompt prefix and invalidates the KV/prompt cache — forcing the model to reprocess the entire system prompt on every room switch.
+
+Injecting the area right before the user's turn instead keeps the system prompt identical across every satellite. The prompt cache stays warm as you move from room to room, while the model still knows your current area immediately without spending a tool call to look it up.
 
 Edit this when:
 
@@ -76,7 +80,7 @@ Out of the box a general-purpose chat model doesn't know what "good" looks like 
 
 - **Brevity.** Models default to conversational padding — "Sure, I can help with that. Here's what I found…" — and to exhaustive answers when a short one was wanted. For voice, every extra word is latency the user hears. The prompt sets explicit ceilings (device confirmations capped at one short sentence, multi-day forecasts capped at two or three sentences, general answers kept to what was asked without tangents) because without them the model fills the space.
 - **Response shape.** Separate from length, this is *how* an answer is structured. Without guidance, the model will narrate a device action before performing it ("Okay, turning the kitchen light on now…") or answer "is the pharmacy open?" by reading off hours and letting the user do the math. The prompt pins down the shapes that matter: execute device commands first and, once the action succeeds, report the resulting state in one short sentence (so "turn on the kitchen light" is answered with "The kitchen light is on.", not "Okay, turning on the kitchen light now."), sequence weather as current temperature → conditions and precipitation arc → highs and lows, answer open/closed questions with the explicit "open right now and closes at …" / "currently closed and opens at …" templates. Consistent shape is what makes the assistant feel like a product instead of a chatbot.
-- **Tool-calling effectiveness.** Models over- and under-call tools in equally annoying ways. They answer home-specific questions from guesses instead of querying memory, pass extra arguments (`domain`, `device_class`) that misroute Home Assistant service calls, or stop after one tool call when the question needs two. Per-tool rules — when to call, what to pass, how to incorporate the result — are what turn a capable model into a reliable one.
+- **Tool-calling effectiveness.** Models over- and under-call tools in equally annoying ways. They answer home-specific questions from guesses instead of querying memory, pass extra arguments (such as `device_class`) that misroute Home Assistant service calls, or stop after one tool call when the question needs two. Per-tool rules — when to call, what to pass, how to incorporate the result — are what turn a capable model into a reliable one.
 
 Tune these to your own preferences. Want chattier replies? Loosen brevity. Prefer to hear the action announced before it happens? Change the response-shape rules. The point isn't the specific choices in this prompt, it's that the choices are written down — swap the model and the behavior stays close to what you wanted, after retuning the wording for the new model.
 
