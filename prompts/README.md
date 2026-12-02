@@ -9,9 +9,10 @@ The prompts that shape voice-assistant behavior. Each one feeds a different stag
 | --- | --- | --- |
 | [stt-prompt.md](stt-prompt.md) | Speech-to-text | Initial/bias prompt handed to the STT model |
 | [llm-context-prompt.jinja](llm-context-prompt.jinja) | LLM context assembly | Home Assistant's conversation agent (rendered per request) |
+| [current-state-context.jinja](current-state-context.jinja) | Per-turn state | LLM Conversation's context injection, sent as an `assistant` message before each user message |
 | [primary-prompt/](primary-prompt/) | LLM system prompt | The chat model's `system` role, one file per model |
 
-The LLM receives the primary prompt as its system message, and the rendered context prompt as part of the user-visible context Home Assistant injects. STT operates independently.
+The LLM receives the primary prompt as its system message, and the rendered context prompt as part of the user-visible context Home Assistant injects. Before each user message it also receives the current state block, which tells it the area the request came from. STT operates independently.
 
 ## stt-prompt.md
 
@@ -32,16 +33,29 @@ The goal is tighter, more deliberate context than Assist gives you by default:
 
 - Render the exposed entities as **static context** (names, areas, types — fine to answer from directly) and lean lightly on `GetLiveContext` rather than pushing the model to call it for every question. Stock Assist over-emphasizes live-state calls; this template trusts the rendered list for "do I have X" questions and only asks for live state when the answer actually depends on it.
 - Map `HassTurnOn`/`HassTurnOff` onto lock/unlock so lock control flows through the same tool surface.
-- When the satellite's area is known, tell the model that generic commands ("turn on the lights") target that area. When only a device type is given with no area, ask which area — unless there is only one device of that type in the home.
+- Name the home's floors and tell the model to pass a floor the user names as `floor`, so "turn off the lights upstairs" targets the whole floor.
 - If nothing is exposed, tell the model to instruct the user to expose entities rather than inventing devices.
 
 Edit this when:
 
 - Changing how devices are described to the model (e.g., exposing extra attributes).
-- Adjusting the area-disambiguation rules.
+- Changing the home's floors.
 - Adding new capability flags that should gate behavior.
 
-Tool exposure (which built-in intents the model sees) is configured separately in LLM Intents, not in this template.
+Tool exposure (which built-in intents the model sees) is configured separately in LLM Intents, not in this template. The current area is not rendered here; it comes from [current-state-context.jinja](#current-state-contextjinja).
+
+## current-state-context.jinja
+
+The per-turn state block. [LLM Conversation](https://github.com/skye-harris/hass_local_openai_llm) renders it before every user message and sends it as an `assistant` message. To set it up, open the conversation agent's options, expand **Context Injection**, set **Context injection role** to `Assistant`, and paste this file into **Context injection template**.
+
+It renders the area of the satellite that heard the request, or `unknown` when there isn't one (for example, a typed chat). The primary prompt refers to this block as "the current state". Generic commands with no named device or area, such as "turn on the light", target the current area, and video playback checks that area for a TV.
+
+The area lives here rather than in the system prompt because it changes with every satellite. Putting it in the system prompt would change the prompt prefix on every room switch and invalidate the prompt cache. A message placed before the user's turn keeps the system prompt identical across satellites.
+
+Edit this when:
+
+- Adding other per-request state the model needs. The template can use `area`, `floor`, and `device` (the satellite that heard the request).
+- Renaming the block. The primary prompts refer to "the current area from the current state", so keep that wording in sync.
 
 ## primary-prompt/
 

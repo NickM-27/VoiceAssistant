@@ -56,7 +56,7 @@ Speech formatting belongs here rather than in the system prompt. The model keeps
 
 Several of these are third-party HACS integrations, not part of a stock Home Assistant install. `llm_intents` in particular is load-bearing: it's what lets the custom [prompts/llm-context-prompt.jinja](prompts/llm-context-prompt.jinja) override the default Assist context, and it's how unused built-in tools are hidden from the model.
 
-- [LLM Conversation](https://github.com/skye-harris/hass_local_openai_llm) for running OpenAI compatible LLM backends with optimizations for HomeAssistant
+- [LLM Conversation](https://github.com/skye-harris/hass_local_openai_llm) for running OpenAI compatible LLM backends with optimizations for HomeAssistant; its context injection sends the current area before each user message (see [prompts/current-state-context.jinja](prompts/current-state-context.jinja))
 - [llm_intents](https://github.com/skye-harris/llm_intents) — web search, places, weather forecast; also overrides the default Assist context template and controls which tools are exposed to the model
 - [Model Context Protocol](https://www.home-assistant.io/integrations/mcp/) — connects the assistant to the long-term memory service so it can recall home-specific facts. See [memory/README.md](memory/README.md).
 - [mcp-barkeeper](https://github.com/NickM-27/mcp-barkeeper) — a small MCP server that tracks what's on the home bar and saves favorite cocktail recipes, so the assistant can answer "what can I make?" against the real shelf. Connected through the same Model Context Protocol integration as the memory service.
@@ -65,7 +65,7 @@ Several of these are third-party HACS integrations, not part of a stock Home Ass
 ## Repo layout
 
 - [configs/](configs/) — llama.cpp server config for the LLM and STT model. See [configs/README.md](configs/README.md).
-- [prompts/](prompts/) — the system prompts that shape behavior: identity and response rules, the Home Assistant context template, and the STT transcription prompt. See [prompts/README.md](prompts/README.md). Build one interactively with the [Prompt Builder](https://nickm-27.github.io/VoiceAssistant/) ([docs/index.html](docs/index.html)).
+- [prompts/](prompts/) — the system prompts that shape behavior: identity and response rules, the Home Assistant context template, the per-turn current state template, and the STT transcription prompt. See [prompts/README.md](prompts/README.md). Build one interactively with the [Prompt Builder](https://nickm-27.github.io/VoiceAssistant/) ([docs/index.html](docs/index.html)).
 - [tools/](tools/) — custom Home Assistant script tools exposed to the LLM, such as resolving the area the user is speaking from. See [tools/README.md](tools/README.md).
 - [memory/](memory/) — the Docker setup for the long-term memory service (MCP memory server + filtering proxy) the assistant searches for home-specific facts. See [memory/README.md](memory/README.md).
 
