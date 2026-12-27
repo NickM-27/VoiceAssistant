@@ -31,7 +31,7 @@ Each stage is swappable. The LLM is the only piece that is meaningfully sensitiv
 
 - Beelink MiniPC with USB4
 - USB4 eGPU enclosure
-- GPU sized to the chosen LLM — a 24 GB card (RTX 3090 / RX 7900 XTX class) comfortably runs the 20B–30B MoE / ~9B dense models this setup targets. Smaller cards work with smaller models at the cost of response time.
+- GPU sized to the chosen LLM — a 24 GB card (RTX 3090 / RX 7900 XTX class) comfortably runs the 20B–35B MoE / ~9B dense models this setup targets. Smaller cards work with smaller models at the cost of response time.
 
 ### Wake word
 
@@ -39,11 +39,11 @@ Each stage is swappable. The LLM is the only piece that is meaningfully sensitiv
 
 ### STT Model
 
-- Qwen3-ASR 1.7B, running in llama.cpp — see [configs/config.ini](configs/config.ini)
+- Cohere Transcribe 2.0 Nano, running in llama.cpp — see [configs/config.ini](configs/config.ini)
 
 ### Agent Model
 
-- Nemotron 3.5 Bolt E4B, chat and tool calling, running in llama.cpp — see [configs/config.ini](configs/config.ini)
+- Qwen4 35B-A3B, chat and tool calling, running in llama.cpp — see [configs/config.ini](configs/config.ini)
 
 ### TTS
 

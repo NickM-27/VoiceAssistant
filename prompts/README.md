@@ -69,7 +69,8 @@ There is one file per model, named after the model:
 
 | File | Model |
 | --- | --- |
-| [nemotron-3.5-bolt-e4b.md](primary-prompt/nemotron-3.5-bolt-e4b.md) | Nemotron 3.5 Bolt E4B (default) |
+| [qwen4-35b-a3b.md](primary-prompt/qwen4-35b-a3b.md) | Qwen4 35B-A3B (default) |
+| [nemotron-3.5-bolt-e4b.md](primary-prompt/nemotron-3.5-bolt-e4b.md) | Nemotron 3.5 Bolt E4B |
 | [gemma4-26b-a4b.md](primary-prompt/gemma4-26b-a4b.md) | Gemma4 26B-A4B |
 
 Every file follows the same rules and section layout. What differs is the wording: models read the same instruction differently, so each file is tuned against the model it's named for. Use the file that matches the model you run, and if you're adding a model, start from the closest existing file and adjust.
